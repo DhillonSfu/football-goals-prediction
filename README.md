@@ -20,11 +20,7 @@ Test set of 22,461 matches (random 80/20 split, stratified by outcome):
 - **Most features added little.** Keeping 15 of 35 features cut logistic regression training time by more than half, with test accuracy at 56.9% either way.
 - **The odds carry the signal.** The four over/under odds columns had the highest mutual information with the result.
 
-![Mutual information score for each feature](images/feature_scores.png)
-
-![Confusion matrix and ROC curves for the random forest](images/random_forest_results.png)
-
-## What's in the notebook
+## Methods used in the course notebook
 
 1. Cleaning, and filling missing Elo ratings by division
 2. Clustering: k-means, agglomerative, Gaussian mixture
@@ -32,17 +28,9 @@ Test set of 22,461 matches (random 80/20 split, stratified by outcome):
 4. Feature selection with mutual information
 5. Classification and tuning: random forest, logistic regression, k-nearest neighbours
 
-## Run it
+## Repository availability
 
-```bash
-pip install -r requirements.txt
-jupyter notebook football_goals.ipynb
-```
-
-The dataset (45 MB) downloads by itself on the first run.
-
-- `football_goals.ipynb`: the full version with saved outputs. Tuning can take hours on free Google Colab.
-- `football_goals_quick.ipynb`: the same steps using the best settings already found, plus the odds-only comparison. Took about 8 minutes on two CPU cores.
+This public repository is a portfolio case study. The original team notebook and dataset snapshot are retained separately and are not included here. The results above are reported project findings, not independently reproduced by this public repository. The dataset link below identifies the original source; the available dataset may have changed.
 
 ## Limits
 
@@ -50,6 +38,6 @@ The split is random, so the models train on some matches played after the ones t
 
 ## Credits
 
-Final project for Data Mining at Simon Fraser University, built by a team of three. I worked on the Gaussian mixture clustering, isolation forest and random forest sections.
+Final project for Data Mining at Simon Fraser University, built by Dylan Young, Michael Duong and Parmvir Singh Dhillon. I worked on the Gaussian mixture clustering, isolation forest and random forest sections.
 
 Data: [Club Football Match Data](https://github.com/xgabora/Club-Football-Match-Data).
