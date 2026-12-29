@@ -1,43 +1,61 @@
-# Predicting over/under 2.5 goals in football
+# Football Goals Prediction — Over/Under 2.5
 
-Can you tell before kick-off whether a match will have at least three goals? We trained three classifiers on 112,305 club matches from 2006 onwards, using team ratings, recent form and betting odds.
+**CMPT 455 · Data Mining · Simon Fraser University**
 
-**Short answer: only slightly better than chance, and no better than using the bookmakers' odds alone.** A logistic regression using just the two over/under odds scores the same as one using all 35 features.
+A team machine-learning study of whether pre-match football data can predict at least three goals in a match. We analyzed 112,305 club matches using team ratings, recent form and betting odds.
+
+[Open the original analysis notebook](football_goals.ipynb) · [Data source](https://github.com/xgabora/Club-Football-Match-Data)
 
 ## Results
 
-Test set of 22,461 matches (random 80/20 split, stratified by outcome):
+The team used a stratified random 80/20 split (22,461 held-out matches). The table summarizes the saved course notebook's results; the notebook outputs were cleared for publication.
 
-| Model | ROC-AUC | Accuracy |
+| Model | Test ROC-AUC | Test accuracy |
 | :--- | ---: | ---: |
-| Always predict "under" | 0.500 | 50.9% |
-| Over/under odds only (logistic regression) | 0.593 | 57.0% |
-| Random forest, tuned | 0.594 | 56.9% |
-| Logistic regression, tuned | 0.594 | 56.7% |
-| k-nearest neighbours, tuned | 0.584 | 56.2% |
+| Random forest, baseline | 0.5709 | 55.20% |
+| Random forest, tuned | 0.5936 | 56.87% |
+| Logistic regression, baseline | 0.5933 | 56.92% |
+| Logistic regression, 15 selected features | 0.5933 | 56.94% |
+| Logistic regression, tuned | 0.5936 | 56.66% |
+| K-nearest neighbors, baseline | 0.5535 | 54.32% |
+| K-nearest neighbors, tuned | 0.5836 | 56.23% |
 
-- **Tuning helped two of the three models.** AUC rose from 0.554 to 0.584 for k-nearest neighbours and from 0.571 to 0.594 for the random forest. Logistic regression barely moved.
-- **Most features added little.** Keeping 15 of 35 features cut logistic regression training time by more than half, with test accuracy at 56.9% either way.
-- **The odds carry the signal.** The four over/under odds columns had the highest mutual information with the result.
+- **Feature selection:** Reducing 35 features to 15 with mutual information reduced logistic regression fit time by approximately **57.6%**, from 0.2896 s to 0.1227 s in the saved run, with almost unchanged test accuracy.
+- **Clustering:** The selected two-component Gaussian mixture achieved a silhouette score of **0.2611** on a 5,000-row sample.
+- **Outliers:** Isolation Forest flagged roughly 2% of training examples. The flagged group had an over-2.5-goals rate of 68.9%, compared with 48.7% among other examples.
 
-## Methods used in the course notebook
+## Methodology
 
-1. Cleaning, and filling missing Elo ratings by division
-2. Clustering: k-means, agglomerative, Gaussian mixture
-3. Outlier detection: local outlier factor, isolation forest, elliptic envelope
-4. Feature selection with mutual information
-5. Classification and tuning: random forest, logistic regression, k-nearest neighbours
+1. Load and clean data; impute missing Elo ratings by division.
+2. Define the target and pre-match feature set; split into training and test data.
+3. Compare K-means, agglomerative clustering and Gaussian mixtures.
+4. Explore unusual observations using Local Outlier Factor, Isolation Forest and Elliptic Envelope.
+5. Select features using mutual information.
+6. Evaluate random forest, logistic regression and K-nearest neighbors; tune hyperparameters using stratified cross-validation.
 
-## Repository availability
+## Run the notebook
 
-This public repository is a portfolio case study. The original team notebook and dataset snapshot are retained separately and are not included here. The results above are reported project findings, not independently reproduced by this public repository. The dataset link below identifies the original source; the available dataset may have changed.
+```bash
+git clone https://github.com/DhillonSfu/football-goals-prediction.git
+cd football-goals-prediction
+python -m venv .venv
+# Activate .venv using the command appropriate for your operating system.
+pip install -r requirements.txt
+jupyter notebook football_goals.ipynb
+```
 
-## Limits
+Run the notebook cells in order. If `Matches.csv` is not available locally, the notebook attempts to download the dataset from a pinned revision of the source repository. The dataset itself is not redistributed here. Hyperparameter tuning may take substantial time.
 
-The split is random, so the models train on some matches played after the ones they are tested on. Splitting by date would be a stricter test.
+## Limitations
+
+- The random split is not chronological; a time-based split would better represent forecasting future matches.
+- Model performance is modest and should not be interpreted as evidence of profitable betting.
+- Results are from the team's saved course run. The published notebook has been checked for Python syntax, but the full training and tuning workflow has not been independently rerun after publication. Results may differ with library versions or hardware.
 
 ## Credits
 
-Final project for Data Mining at Simon Fraser University, built by Dylan Young, Michael Duong and Parmvir Singh Dhillon. I worked on the Gaussian mixture clustering, isolation forest and random forest sections.
+**Dylan Young, Michael Duong and Parmvir Singh Dhillon** — course team, CMPT 455, Simon Fraser University, Fall 2026.
 
-Data: [Club Football Match Data](https://github.com/xgabora/Club-Football-Match-Data).
+My contributions included Gaussian mixture clustering, Isolation Forest and random forest analysis. This is our original course notebook with execution outputs and metadata removed; public publication was authorized by the team/course as confirmed by the repository owner.
+
+Data: [Club Football Match Data](https://github.com/xgabora/Club-Football-Match-Data). Data rights remain with their respective owners.
